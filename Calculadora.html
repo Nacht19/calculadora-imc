@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora - IMC</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 1.5rem;
+            max-width: 420px;
+            margin: 0 auto;
+            color: black;
+        }
+        label { display: block; margin-bottom: 0.5rem; }
+        input[type="text"], input[type="number"] {
+            display: block;
+            width: 100%;
+            padding: 0.5rem;
+            margin-top: 0.25rem;
+            box-sizing: border-box;
+        }
+        button { margin-top: 1rem; padding: 0.6rem 1rem; }
+        .result {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 6px;
+            background: #000000;
+            color: #fbff00;
+        }
+        .error { color: #ff0000; }
+    </style>
+</head>
+<body>
+    <h1>Calculadora - IMC</h1>
+
+    <form id="imcForm">
+        <label for="nome">Nome:
+            <input id="nome" name="nome" type="text" required>
+        </label>
+
+        <label for="altura">Altura:
+            <input id="altura" name="altura" type="number" step="0.01"  required >
+        </label>
+
+        <label for="peso">Peso:
+            <input id="peso" name="peso" type="number" step="0.1" required>
+        </label>
+
+        <button type="submit">Calcular IMC</button>
+        <button type="button" id="limpar">Limpar</button>
+    </form>
+
+    <div id="resultado" class="result" aria-live="polite"></div>
+
+    <script>
+        const form = document.getElementById('imcForm');
+        const resultadoEl = document.getElementById('resultado');
+        const limparBtn = document.getElementById('limpar');
+
+
+        function classificarIMC(imc) {
+            if (imc < 18.5) return 'Abaixo do peso';
+            if (imc < 25) return 'Peso normal';
+            if (imc < 30) return 'Sobrepeso';
+            if (imc < 35) return 'Obesidade grau I';
+            if (imc < 40) return 'Obesidade grau II';
+            return 'Obesidade grau III (mórbida)';
+        }
+
+        function mostrarErro(msg) {
+            resultadoEl.innerHTML = '<p class="error">' + msg + '</p>';
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const nome = document.getElementById('nome').value.trim();
+            const altura = parseFloat(document.getElementById('altura').value);
+            const peso = parseFloat(document.getElementById('peso').value);
+
+            if (!nome) {
+                mostrarErro('Por favor, insira seu nome.');
+                return;
+            }
+            if (!altura || altura <= 0) {
+                mostrarErro('Altura inválida. Insira um valor positivo em metros.');
+                return;
+            }
+            if (!peso || peso <= 0) {
+                mostrarErro('Peso inválido. Insira um valor positivo em kg.');
+                return;
+            }
+
+            const imc = peso / (altura * altura);
+            const imcFormatado = imc.toFixed(2);
+            const classificacao = classificarIMC(imc);
+
+            resultadoEl.innerHTML = '<strong>' + nome + '</strong>' +
+                '<p>Seu IMC é <strong>' + imcFormatado + '</strong> (' + classificacao + ').</p>';
+        });
+
+        limparBtn.addEventListener('click', function () {
+            form.reset();
+            resultadoEl.innerHTML = '';
+        });
+    </script>
+</body>
+</html>
